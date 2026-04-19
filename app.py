@@ -95,17 +95,39 @@ st.write(input_df)
 # PREDICTION
 # =========================
 if st.button("🚀 Predict"):
-
+    
     pred_class = model_clf.predict(input_df)[0]
     pred_salary = model_reg.predict(input_df)[0]
 
+    # probability
+    probs = model_clf.predict_proba(input_df)[0]
+    classes = model_clf.classes_
+
+    # mapping class dengan probability
+    prob_dict = dict(zip(classes, probs))
+
+    # urutan class asli dari model
+    class_0 = classes[0]
+    class_1 = classes[1]
+
+    not_placed_prob = prob_dict[class_0] * 100
+    placed_prob = prob_dict[class_1] * 100
     st.subheader("🎯 Prediction Result")
 
-    # Placement
-    if pred_class:
-        st.success("✅ Placement: Likely Placed")
-    else:
-        st.error("❌ Placement: Not Placed")
+    # Classification
+    st.markdown("### 📌 Placement Status")
 
-    # Salary
-    st.info(f"💰 Estimated Salary: {pred_salary:.2f} LPA")
+    if placed_prob >= 50:
+        st.success("✅ Likely Placed")
+    else:
+        st.error("❌ Not Placed")
+
+    # Probability
+    st.markdown("### 📊 Placement Probability")
+    st.progress(int(placed_prob))
+    st.write(f"Placed: **{placed_prob:.2f}%**")
+    st.write(f"Not Placed: **{not_placed_prob:.2f}%**")
+
+    # Regression
+    st.markdown("### 💰 Salary Prediction")
+    st.info(f"Estimated Salary: {max(0, pred_salary):.2f} LPA")
